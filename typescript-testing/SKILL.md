@@ -16,6 +16,8 @@ Pick the level (section 2), then follow the matching section (4 or 5).
 
 ## 1. The gate: default to NO
 
+Derive expected values from the requirement, spec, or worked examples — independently of the implementation. If you computed the expected value by reading the code under test, stop: find an independent source (spec table, hand calculation) or don't write the test. Tests generated from the implementation mirror it by construction.
+
 Before writing any test, ask:
 
 1. **Would this fail if the behavior broke?** If not, it's useless.
@@ -141,6 +143,8 @@ If the refactor is too big for the current task, don't write a mock-based unit t
 - One behavior per test. Name tests as behavior, not method names: `"returns 0 discount for inactive users"`, not `"test getDiscount"`.
 - Arrange, act, assert. Keep each section visible, and keep the test short enough to read at a glance.
 - Assert on **literal expected values**. Don't compute them.
+- **Money and floats:** use integer cents (or the project's decimal type); never `toBe` on a computed float — use `toBeCloseTo` or an exact integer comparison.
+- **Dates:** pin the timezone; assert on instants (epoch/ISO), not formatted local strings, unless formatting is the contract.
 - Each test is independent: no shared mutable state, no order dependence.
 - Be deterministic by construction (no clock, no randomness), not by faking them.
 
@@ -256,7 +260,7 @@ Unit tests (section 4) handle input/output logic with no doubles. Integration te
 - **Isolate every test:** fresh or reset data per test (transaction rollback, truncate, unique IDs). No test depends on another's data or order.
 - Create data with small factory/builder functions instead of copying big fixtures. Reuse request and auth helpers instead of repeating setup.
 - When many endpoints or roles share one check ("returns 401 without a token"), loop with `it.each`.
-- **No `sleep` or fixed timeouts.** Await the real condition, or poll with a timeout (`vi.waitFor`, `waitFor`, `findBy*`).
+- **No `sleep` or fixed timeouts.** Await the real condition, or poll with a timeout (`vi.waitFor`, `waitFor`, `findBy*`). Fake timers are banned in unit tests (§4) but legitimate here for genuinely time-driven behavior — advance timers *and* flush promises, and restore real timers in `afterEach`.
 - Clean up in `afterEach` / `afterAll`: servers, connections, temp files, timers.
 - Name tests as behavior: `"creates an order and persists it"`.
 - Assert on specific fields. Avoid large snapshots of responses.
@@ -317,7 +321,7 @@ End with a short verdict: what to keep, what to delete, what to add.
 ## 7. Before finishing
 
 - Run the new tests and the existing suite. If you couldn't run them, say so.
-- Confirm each new test can fail: temporarily break the behavior (or reason through it) and check the test would catch it.
+- Confirm each new test can fail: name the one-line mutant it kills (e.g. `<` → `<=`, `price * (1 - rate)` → `price * rate`) and, when cheap, actually run it. If you can't name the mutant, the test is probably decorative.
 - Checklist:
   - [ ] Does every test pass the gate in section 1?
   - [ ] Did I report what I skipped as `No test for X: reason`?

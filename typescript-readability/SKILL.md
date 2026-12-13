@@ -9,6 +9,10 @@ The goal: a competent reader understands each function on the first pass, withou
 
 These are defaults, not laws. If a rule makes a specific piece of code *less* clear, prefer clarity. Apply them to the code you write or change, and don't rewrite code you weren't asked to touch.
 
+Order of authority when rules conflict: (1) preserve behavior, (2) follow existing project conventions, (3) clarity, (4) these defaults. Examples below are illustrative — never copy one over different logic. Keep the pass proportional: for a micro-edit (≲10 lines) just glance at the diff; don't add constants, helpers, or types the change doesn't need. A readability pass that makes a diff longer needs justification.
+
+Refactoring logic you don't fully understand? Capture current behavior first — existing tests, or a few characterization cases over boundary inputs — and keep behavior changes separate: flag a bug you spot, don't silently fix it during a readability pass.
+
 Before finishing any TypeScript change, do a **readability pass**: reread your diff as a reviewer seeing it cold and fix what stands out. Keep it proportional: a one-line edit needs a glance, not an audit.
 
 ## 1. Flatten control flow
@@ -170,7 +174,7 @@ const [user, orders] = await Promise.all([fetchUser(id), fetchOrders(id)]);
 
 ## 10. Review mode
 
-When asked to review rather than write, report the few issues that hurt readability most (about 3-5), each with the location and a one-line fix. Skip style nits that the formatter or linter already handles, and say what is already good if it helps the reader trust the rest.
+When asked to review rather than write, report correctness bugs first — uncapped (grouped if many) — then the few readability issues that hurt most (about 3-5), each with the location and a one-line fix. Never let the style cap hide a bug. Skip style nits that the formatter or linter already handles, and say what is already good if it helps the reader trust the rest.
 
 ## Readability pass checklist
 
